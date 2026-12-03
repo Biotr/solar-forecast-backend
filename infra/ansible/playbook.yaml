@@ -1,0 +1,47 @@
+- name: Configure Solar Forecast
+  hosts: instance_01
+  become: true
+  tasks:
+    - name: Install required packages
+      apt:
+        name: [docker.io, nginx]
+        state: present
+        update_cache: true
+    - name: Check docker service status
+
+      service:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop: [docker, nginx]
+
+    - name: Add ubuntu user to docker group
+      user:
+        name: ubuntu
+        groups: docker
+        append: true
+
+    - name: Deploy Nginx reverse proxy config
+      copy:
+        src: nginx.conf
+        dest: /etc/nginx/sites-available/solar-forecast
+      notify: Reload Nginx
+
+    - name: Enable site and remove default
+      file:
+        src: /etc/nginx/sites-available/solar-forecast
+        dest: /etc/nginx/sites-enabled/solar-forecast
+        state: link
+      notify: Reload Nginx
+
+    - name: Remove default Nginx
+      file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload Nginx
+
+  handlers:
+    - name: Reload Nginx
+      service:
+        name: nginx
+        state: reloaded

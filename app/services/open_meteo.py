@@ -1,15 +1,14 @@
-import os
-
 import httpx
+from configs import config
 from fastapi import HTTPException
 
 
 async def request_data(latitude: float, longitude: float, daily: str = "", hourly="") -> dict:
-    open_meteo_url = os.getenv("METEO_API_URL")
+    api_url = config.meteo_api.url
 
     daily = "&daily=" + daily if daily else ""
     hourly = "&hourly=" + hourly if hourly else ""
-    url = f"{open_meteo_url}?latitude={latitude}&longitude={longitude}{daily}{hourly}"
+    url = f"{api_url}?latitude={latitude}&longitude={longitude}{daily}{hourly}"
 
     try:
         async with httpx.AsyncClient(timeout=120) as client:

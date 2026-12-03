@@ -3,7 +3,7 @@ from typing import List
 from pydantic import BaseModel
 
 
-class SummaryResponse(BaseModel):
+class ForecastSummary(BaseModel):
     average_pressure: int
     max_temperature: float
     min_temperature: float
@@ -11,7 +11,7 @@ class SummaryResponse(BaseModel):
     weather_status: str
 
 
-class DailyForecastResponse(BaseModel):
+class DailyForecast(BaseModel):
     time: List[str]
     weather_code: List[int]
     min_temperature: List[float]
